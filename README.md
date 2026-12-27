@@ -30,46 +30,78 @@ The main focus is step 2. If the search returns the wrong document, the final an
 
 ## Corpus
 
-The corpus is built for this project. The target is about 40 support answers and 100 questions, with each question written in four forms: Hassaniya, Arabic, French and mixed.
+The questions come from real written messages of drivers to a support team. Each question is linked to one of 31 situations, and each situation has one answer. Several questions can share the same situation, because people ask the same thing in different ways.
 
-| Field | Meaning |
+| Language | Questions |
 |---|---|
-| `question_id` | Number of the question |
-| `answer_id` | Number of the correct answer in the knowledge base |
-| `language` | `hassaniya`, `arabic`, `french` or `mixed` |
-| `question` | Text of the question |
-| `topic` | Ride, price, driver registration, account, complaint |
+| Hassaniya | 107 |
+| Arabic | 28 |
+| French | 5 |
+| Mixed | 3 |
+| **Total** | **143** |
 
-Hassaniya has no single standard spelling, so the same word can be written in several ways. The questions are kept as people really say them, because this variation is part of the problem.
+The languages are not balanced: there are too few French and mixed questions to draw a conclusion for them. Customer questions and most of the answers are still being collected.
 
-**Privacy:** the corpus must not contain names, phone numbers or any other personal information. The data is used for academic work only.
+Hassaniya has no single standard spelling, so the same word can be written in several ways. The questions are kept as people really write them, because this variation is part of the problem.
+
+**Privacy:** the corpus must not contain names, phone numbers or any other personal information. The data is used for academic work only, and the corpus file is not in this repository.
 
 ## Evaluation
 
-Three search methods will be compared on the same questions:
+Four search methods are compared on the same questions:
 
 | Method | Idea |
 |---|---|
-| BM25 | Matches the words of the question with the words of the document |
+| BM25 on words | Matches the words of the question with the words of the index |
+| BM25 on letters | Matches groups of 3 and 4 letters, to resist spelling differences |
 | Multilingual embeddings | Compares the meaning, even when the words are different |
-| Hybrid | Combines both scores |
+| Hybrid | Joins the rankings of BM25 on letters and embeddings |
 
-The measures are:
+The test is leave-one-out: each question is taken out of the index, then searched. The search is right if it finds the same situation through the other questions.
 
-- **Recall@1 and Recall@3:** how often the correct answer is in first place, or in the first three.
-- **MRR:** how high the correct answer is ranked on average.
+- **Recall@1 and Recall@3:** how often the correct situation is in first place, or in the first three.
+- **MRR:** how high the correct situation is ranked on average.
 
-The results will be reported separately for each language, to see how much quality is lost between Arabic or French and Hassaniya.
+### First results
+
+On 141 questions (two situations have only one question and cannot be tested):
+
+| Method | Recall@1 | Recall@3 | MRR |
+|---|---|---|---|
+| BM25 on words | 0.38 | 0.50 | 0.46 |
+| BM25 on letters | 0.47 | 0.65 | 0.59 |
+
+Embeddings and the hybrid method are not measured yet. The scores by language are in `results/scores.csv`.
+
+## How to run
+
+```
+pip install -r requirements.txt
+python -m src.evaluate --methods bm25_words bm25_letters
+python -m src.rag "شنهي طريقة الشحن"
+python app.py
+```
+
+The corpus goes in `data/corpus.xlsx` (format in `data/README.md`). The assistant uses an open model through the Groq API: set the key in the environment variable `GROQ_API_KEY`. The embeddings need a larger download, so `run_on_colab.ipynb` runs them on Google Colab.
+
+| File | Role |
+|---|---|
+| `src/corpus.py` | Loads the corpus and normalises the text |
+| `src/search.py` | The four search methods |
+| `src/evaluate.py` | Leave-one-out evaluation |
+| `src/rag.py` | Search, then answer with the language model |
+| `app.py` | Demo page |
 
 ## Status
 
-The project is in progress. The topic, the corpus format and the evaluation method are defined. The corpus is being collected. There are no results yet.
+The project is in progress. The search, the evaluation and the assistant are written. The corpus still needs customer questions and answers.
 
 ## Limits
 
 - The corpus is small, so the results will not represent all Hassaniya speakers or regions.
-- The questions cover one domain only.
-- The Hassaniya text is checked by one native speaker.
+- The questions cover one domain only, and the first situation and language labels still need a full check.
+- Leave-one-out measures the search only, not the quality of the final reply.
+- The Hassaniya text will be checked by one native speaker only.
 
 ## Related work
 

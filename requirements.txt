@@ -1,0 +1,5 @@
+numpy
+openpyxl
+groq
+gradio
+sentence-transformers
