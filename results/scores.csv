@@ -1,0 +1,11 @@
+method,language,questions,recall@1,recall@3,mrr
+bm25_words,all,141,0.376,0.496,0.462
+bm25_words,hassaniya,105,0.371,0.505,0.459
+bm25_words,arabic,28,0.357,0.464,0.456
+bm25_words,french,5,0.400,0.400,0.419
+bm25_words,mixed,3,0.667,0.667,0.677
+bm25_letters,all,141,0.468,0.652,0.588
+bm25_letters,hassaniya,105,0.476,0.667,0.596
+bm25_letters,arabic,28,0.429,0.643,0.580
+bm25_letters,french,5,0.400,0.400,0.419
+bm25_letters,mixed,3,0.667,0.667,0.677
