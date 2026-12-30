@@ -54,6 +54,11 @@ def test_unknown_question_goes_to_a_human(corpus):
     assert Assistant(corpus, client=fake_client("invented")).reply("zzz")[0] == HUMAN
 
 
+def test_without_a_key_the_stored_answer_is_shown(corpus, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    assert Assistant(corpus).reply("شحن الرصيد")[0] == "الشحن من داخل التطبيق"
+
+
 def test_evaluation_counts_every_question(corpus):
     questions, _ = load_corpus(corpus)
     result = summary(evaluate(questions, METHODS["bm25_letters"]))
