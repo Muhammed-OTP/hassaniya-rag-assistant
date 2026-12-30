@@ -30,21 +30,20 @@ The main focus is step 2. If the search returns the wrong document, the final an
 
 ## Corpus
 
-The questions come from real written messages of drivers to a support team. Each question is linked to one of 31 situations, and each situation has one answer. Several questions can share the same situation, because people ask the same thing in different ways.
+The corpus has 243 questions and 49 situations. Several questions can share the same situation, because people ask the same thing in different ways. It joins two parts:
 
-| Language | Questions |
-|---|---|
-| Hassaniya | 107 |
-| Arabic | 28 |
-| French | 5 |
-| Mixed | 3 |
-| **Total** | **143** |
+| Origin | Hassaniya | Arabic | French | Mixed | Total |
+|---|---|---|---|---|---|
+| Real: written messages of drivers to a support team | 107 | 28 | 5 | 3 | **143** |
+| Constructed: written for the project, customers and drivers | 0 | 50 | 50 | 0 | **100** |
 
-The languages are not balanced: there are too few French and mixed questions to draw a conclusion for them. Customer questions and most of the answers are still being collected.
+The two parts answer different questions, so they are always measured separately. The real part shows how people write. It is not balanced: there are too few French and mixed questions to draw a conclusion for them. The constructed part has two different questions per topic, each in French and in Arabic.
+
+20 of the 49 situations have no written answer yet. For these, the assistant sends the user to a human agent.
 
 Hassaniya has no single standard spelling, so the same word can be written in several ways. The questions are kept as people really write them, because this variation is part of the problem.
 
-**Privacy:** the corpus must not contain names, phone numbers or any other personal information. The data is used for academic work only, and the corpus file is not in this repository.
+**Privacy:** the corpus contains no names, no personal phone numbers and no addresses. The company allowed its use for academic work.
 
 ## Evaluation
 
@@ -62,14 +61,16 @@ The test is leave-one-out: each question is taken out of the index, then searche
 - **Recall@1 and Recall@3:** how often the correct situation is in first place, or in the first three.
 - **MRR:** how high the correct situation is ranked on average.
 
-### First results
+### Results
 
-On 141 questions (two situations have only one question and cannot be tested):
+Two real questions are alone in their situation and cannot be tested this way.
 
-| Method | Recall@1 | Recall@3 | MRR |
-|---|---|---|---|
-| BM25 on words | 0.38 | 0.50 | 0.46 |
-| BM25 on letters | 0.47 | 0.65 | 0.59 |
+| Method | Questions | Recall@1 | Recall@3 | MRR |
+|---|---|---|---|---|
+| BM25 on words | 141 real | 0.35 | 0.50 | 0.44 |
+| BM25 on letters | 141 real | 0.48 | 0.62 | 0.58 |
+| BM25 on words | 100 constructed | 0.05 | 0.18 | 0.16 |
+| BM25 on letters | 100 constructed | 0.14 | 0.28 | 0.26 |
 
 Embeddings and the hybrid method are not measured yet. The scores by language are in `results/scores.csv`.
 
@@ -82,7 +83,7 @@ python -m src.rag "شنهي طريقة الشحن"
 python app.py
 ```
 
-The corpus goes in `data/corpus.xlsx` (format in `data/README.md`). The assistant uses an open model through the Groq API: set the key in the environment variable `GROQ_API_KEY`. The embeddings need a larger download, so `run_on_colab.ipynb` runs them on Google Colab.
+The assistant uses an open model through the Groq API: set the key in the environment variable `GROQ_API_KEY`. Without a key, it shows the stored answer of the closest situation. The embeddings need a larger download, so `run_on_colab.ipynb` runs them on Google Colab.
 
 | File | Role |
 |---|---|
@@ -91,15 +92,19 @@ The corpus goes in `data/corpus.xlsx` (format in `data/README.md`). The assistan
 | `src/evaluate.py` | Leave-one-out evaluation |
 | `src/rag.py` | Search, then answer with the language model |
 | `app.py` | Demo page |
+| `data/` | The corpus and its format |
+| `tp/` | TP0: Transformers with Hugging Face, notebook and report |
+| `cours/` | Course on LLMs for low-resource languages, built from this project |
 
 ## Status
 
-The project is in progress. The search, the evaluation and the assistant are written. The corpus still needs customer questions and answers.
+The project is in progress. The search, the evaluation and a first demo work. The corpus still needs customer questions in Hassaniya and the 20 missing answers.
 
 ## Limits
 
 - The corpus is small, so the results will not represent all Hassaniya speakers or regions.
-- The questions cover one domain only, and the first situation and language labels still need a full check.
+- The customer questions are constructed, not collected, and none of them is in Hassaniya yet.
+- The questions cover one domain only, and the situation and language labels still need a full check.
 - Leave-one-out measures the search only, not the quality of the final reply.
 - The Hassaniya text will be checked by one native speaker only.
 
