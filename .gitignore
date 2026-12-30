@@ -1,6 +1,3 @@
-# The corpus stays private: never commit it
-data/*
-!data/README.md
 .env
 __pycache__/
 .pytest_cache/
