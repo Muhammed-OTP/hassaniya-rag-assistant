@@ -8,6 +8,7 @@ A situation with only one question cannot be tested this way and is skipped.
 """
 import argparse
 import csv
+import os
 from collections import Counter, defaultdict
 
 from .corpus import load_corpus
@@ -27,7 +28,7 @@ def evaluate(questions, make_method):
         target = dict(ranking)[q.answer_id]
         # Ties count against the method: no shared unit at all is a failure
         rank = sum(score >= target for _, score in ranking)
-        rows.append({"question_id": q.id, "language": q.language, "expected": q.answer_id,
+        rows.append({"question_id": q.id, "language": q.language, "origin": q.origin, "expected": q.answer_id,
                      "found": ranking[0][0], "rank": rank})
     return rows
 
@@ -51,20 +52,22 @@ def main():
     table = []
     for name in args.methods:
         rows = evaluate(questions, METHODS[name])
-        by_language = defaultdict(list)
+        groups = defaultdict(list)
         for row in rows:
-            by_language["all"].append(row)
-            by_language[row["language"]].append(row)
-        for language, part in by_language.items():
-            table.append({"method": name, "language": language, **summary(part)})
+            # Real and constructed questions are never mixed in one score
+            groups[row["origin"], "all"].append(row)
+            groups[row["origin"], row["language"]].append(row)
+        for (origin, language), part in sorted(groups.items(), reverse=True):
+            table.append({"method": name, "origin": origin, "language": language, **summary(part)})
 
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(table[0]))
         writer.writeheader()
         for row in table:
             writer.writerow({k: f"{v:.3f}" if isinstance(v, float) else v for k, v in row.items()})
     for r in table:
-        print(f"{r['method']:<14}{r['language']:<11}n={r['questions']:<5}"
+        print(f"{r['method']:<14}{r['origin']:<13}{r['language']:<11}n={r['questions']:<5}"
               f"R@1={r['recall@1']:.2f}  R@3={r['recall@3']:.2f}  MRR={r['mrr']:.2f}")
 
 

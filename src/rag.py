@@ -36,6 +36,9 @@ class Assistant:
         # The closest situation has no written answer yet: do not guess
         if not found or not found[0][0].text:
             return HUMAN, found
+        # Without an API key the assistant still works: it shows the stored answer
+        if self.client is None and not os.environ.get("GROQ_API_KEY"):
+            return found[0][0].text, found
         passages = "\n\n".join(f"[{a.id}] {a.text}" for a, _ in found if a.text)
         text = self._generate(f"Passages:\n{passages}\n\nQuestion: {question}")
         return (HUMAN if not text or "NO_ANSWER" in text else text), found

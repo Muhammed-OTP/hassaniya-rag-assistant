@@ -4,7 +4,7 @@ from collections import namedtuple
 
 from openpyxl import load_workbook
 
-Question = namedtuple("Question", "id answer_id topic language text")
+Question = namedtuple("Question", "id answer_id topic language text origin")
 Answer = namedtuple("Answer", "id topic situation text")
 
 # Letters that people write in different ways for the same sound
@@ -30,7 +30,8 @@ def _rows(sheet):
 
 def load_corpus(path="data/corpus.xlsx"):
     book = load_workbook(path, read_only=True)
-    questions = [Question(r["question_id"], r["answer_id"], r["topic"], r["language"], r["question"])
+    questions = [Question(r["question_id"], r["answer_id"], r["topic"], r["language"], r["question"],
+                          r.get("origin") or "real")
                  for r in _rows(book["Questions"])]
     answers = {r["answer_id"]: Answer(r["answer_id"], r["topic"], r["situation"], r["answer"])
                for r in _rows(book["Answers"])}
