@@ -69,10 +69,20 @@ Two real questions are alone in their situation and cannot be tested this way.
 |---|---|---|---|---|
 | BM25 on words | 141 real | 0.35 | 0.50 | 0.44 |
 | BM25 on letters | 141 real | 0.48 | 0.62 | 0.58 |
+| Embeddings | 141 real | 0.46 | 0.62 | 0.58 |
+| **Hybrid** | 141 real | **0.50** | **0.71** | **0.62** |
 | BM25 on words | 100 constructed | 0.05 | 0.18 | 0.16 |
 | BM25 on letters | 100 constructed | 0.14 | 0.28 | 0.26 |
+| **Embeddings** | 100 constructed | **0.65** | **0.84** | **0.76** |
+| Hybrid | 100 constructed | 0.16 | 0.33 | 0.31 |
 
-Embeddings and the hybrid method are not measured yet. The scores by language are in `results/scores.csv`.
+**What the numbers show**
+
+- On real messages, the hybrid method is the best. Letters and embeddings have close scores but make different errors.
+- Embeddings are weaker when the language has fewer resources. On the same 50 constructed questions, Recall@1 is 0.82 in French and 0.48 in Arabic. On the 105 real Hassaniya questions it is 0.39, and there the letter method is better (0.50).
+- The hybrid method is not always better: when one of the two methods is very weak, it pulls the other one down.
+
+For the constructed questions, the translation of the question stays in the index. Embeddings can find it, letters cannot, because the alphabets are different. The scores by language are in `results/scores.csv`.
 
 ## How to run
 
@@ -98,7 +108,7 @@ The assistant uses an open model through the Groq API: set the key in the enviro
 
 ## Status
 
-The project is in progress. The search, the evaluation and a first demo work. The corpus still needs customer questions in Hassaniya and the 20 missing answers.
+The project is in progress. The search, the evaluation and a first demo work. The demo uses the letter method, because it runs on any computer. The corpus still needs customer questions in Hassaniya and the 20 missing answers.
 
 ## Limits
 
